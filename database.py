@@ -9,7 +9,7 @@ def get_connection():
     return sqlite3.connect(DB_NAME)
 
 
-# Create four tables using the actual CSV structures
+# create four tables using the actual CSV structures
 def create_tables():
 
     conn = get_connection()
@@ -33,7 +33,7 @@ def create_tables():
         )
     """)
 
-    # Cleaned Gaaraas
+    # cleaned Gaaraas
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS gaaraas_cleaned (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,7 +48,7 @@ def create_tables():
         )
     """)
 
-    # Raw Dakar-Auto
+    # raw Dakar-Auto
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS dakar_auto_raw (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,7 +67,7 @@ def create_tables():
         )
     """)
 
-    # Raw Gaaraas
+    # raw Gaaraas
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS gaaraas_raw (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,7 +86,7 @@ def create_tables():
     conn.close()
 
 
-# Insert records without replacing table structures
+# insert records without replacing table structures
 def insert_data(dataframe, table_name):
 
     allowed_tables = [
@@ -115,7 +115,7 @@ def insert_data(dataframe, table_name):
     conn.close()
 
 
-# Read records
+# read records
 def read_data(table_name):
 
     allowed_tables = [
