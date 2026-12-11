@@ -4,14 +4,13 @@ import pandas as pd
 import sqlite3
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
-from scraper import scrape_vehicles
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
 # --------------------------------------------------
 st.set_page_config(
-    page_title="Senegal Auto Market | Vehicle Intelligence Portal",
-    page_icon="🇸🇳",
+    page_title="Senegal Auto Market",
+    page_icon="🇸🇳" ,
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -67,7 +66,7 @@ components.html("""
         mouse.y = -9999;
     });
 
-    const PARTICLE_COUNT = 58;
+    const PARTICLE_COUNT = 110;
     const particles = [];
     const palette = ['rgba(29, 78, 216, 0.35)', 'rgba(14, 165, 233, 0.38)', 'rgba(30, 41, 59, 0.28)'];
 
@@ -88,17 +87,14 @@ components.html("""
         for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
 
-            // Gentle drift
             p.x += p.vx;
             p.y += p.vy;
 
-            // Wrap seamlessly around viewport edges
             if (p.x < 0) p.x = width;
             if (p.x > width) p.x = 0;
             if (p.y < 0) p.y = height;
             if (p.y > height) p.y = 0;
 
-            // Subtle pointer repulsion & tether lines
             const dx = mouse.x - p.x;
             const dy = mouse.y - p.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
@@ -108,7 +104,6 @@ components.html("""
                 p.x -= (dx / dist) * force * 1.4;
                 p.y -= (dy / dist) * force * 1.4;
 
-                // Connect dot to cursor with delicate line
                 ctx.beginPath();
                 ctx.strokeStyle = `rgba(29, 78, 216, ${0.28 * force})`;
                 ctx.lineWidth = 0.9;
@@ -117,7 +112,6 @@ components.html("""
                 ctx.stroke();
             }
 
-            // Connect nearby dots into a subtle constellation mesh
             for (let j = i + 1; j < particles.length; j++) {
                 const p2 = particles[j];
                 const d2x = p.x - p2.x;
@@ -134,7 +128,6 @@ components.html("""
                 }
             }
 
-            // Draw tiny dot
             ctx.beginPath();
             ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
             ctx.fillStyle = p.color;
@@ -149,7 +142,7 @@ components.html("""
 """, height=0, width=0)
 
 # --------------------------------------------------
-# CUSTOM CSS: FULL WEBSITE LAYOUT, GLASS CARDS & MICRO-INTERACTIONS
+# CUSTOM CSS: SN-AUTO NAVY/BLUE BUTTONS, FANCY PRICE SLIDER & MOBILE HEADER
 # --------------------------------------------------
 st.markdown("""
 <style>
@@ -183,9 +176,6 @@ st.markdown("""
             transform: translateY(0);
         }
     }
-    .animate-in {
-        animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
 
     /* Website Top Brand Bar */
     .navbar-brand-box {
@@ -207,33 +197,148 @@ st.markdown("""
         border-radius: 8px;
         letter-spacing: 0.5px;
         box-shadow: 0 4px 10px rgba(30, 64, 175, 0.25);
+        white-space: nowrap;
     }
     .brand-text {
         font-size: 1.15rem;
         font-weight: 800;
         color: #0f172a;
         letter-spacing: -0.3px;
+        white-space: nowrap;
     }
     .brand-sub {
         font-size: 0.72rem;
         color: #64748b;
         display: block;
         margin-top: -3px;
+        white-space: nowrap;
     }
 
-    /* Interactive Navigation & CTA Buttons */
-    div.stButton > button {
-        border-radius: 9px;
-        font-weight: 600;
-        font-size: 0.88rem;
-        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    /* --------------------------------------------------
+       BUTTONS ALIGNED WITH SN-AUTO BRAND GRADIENT (NO RED!)
+       -------------------------------------------------- */
+    div.stButton > button,
+    div.stDownloadButton > button,
+    div.stLinkButton > a {
+        border-radius: 9px !important;
+        font-weight: 600 !important;
+        font-size: 0.88rem !important;
+        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
-    div.stButton > button:hover {
+
+    /* Primary Buttons -> Deep Slate-Navy to Royal Blue (Matches SN•AUTO badge) */
+    div.stButton > button[kind="primary"],
+    div.stDownloadButton > button[kind="primary"],
+    div.stLinkButton > a[kind="primary"] {
+        background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%) !important;
+        border: 1px solid #1e3a8a !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25) !important;
+    }
+    div.stButton > button[kind="primary"]:hover,
+    div.stDownloadButton > button[kind="primary"]:hover,
+    div.stLinkButton > a[kind="primary"]:hover {
+        background: linear-gradient(135deg, #1e293b 0%, #1d4ed8 100%) !important;
+        border-color: #1d4ed8 !important;
+        color: #ffffff !important;
         transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(29, 78, 216, 0.16);
+        box-shadow: 0 8px 20px rgba(30, 64, 175, 0.35) !important;
     }
-    div.stButton > button:active {
-        transform: translateY(0px) scale(0.98);
+
+    /* Secondary Buttons -> Crisp White with SN-AUTO Slate/Blue Accent */
+    div.stButton > button[kind="secondary"],
+    div.stDownloadButton > button[kind="secondary"],
+    div.stLinkButton > a[kind="secondary"] {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+    div.stButton > button[kind="secondary"]:hover,
+    div.stDownloadButton > button[kind="secondary"]:hover,
+    div.stLinkButton > a[kind="secondary"]:hover {
+        border-color: #1e40af !important;
+        color: #1e40af !important;
+        background-color: #eff6ff !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(30, 64, 175, 0.12) !important;
+    }
+
+    div.stButton > button:active,
+    div.stDownloadButton > button:active {
+        transform: translateY(0px) scale(0.98) !important;
+    }
+
+    /* --------------------------------------------------
+       FANCY PRICE RANGE SLIDER & FILTER BADGE
+       -------------------------------------------------- */
+    div[data-testid="stSlider"] {
+        background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem 0.75rem 0.9rem;
+        box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div:nth-child(2) {
+        background: linear-gradient(90deg, #0f172a 0%, #1e40af 55%, #0284c7 100%) !important;
+        height: 6px !important;
+        border-radius: 999px !important;
+    }
+    div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div:first-child {
+        background-color: #cbd5e1 !important;
+        height: 6px !important;
+        border-radius: 999px !important;
+    }
+    div[data-testid="stSlider"] div[role="slider"] {
+        background: linear-gradient(135deg, #0f172a, #1e40af) !important;
+        border: 2.5px solid #ffffff !important;
+        box-shadow: 0 2px 8px rgba(30, 64, 175, 0.45) !important;
+        width: 18px !important;
+        height: 18px !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    div[data-testid="stSlider"] div[role="slider"]:hover {
+        transform: scale(1.18) !important;
+        box-shadow: 0 0 0 5px rgba(30, 64, 175, 0.18) !important;
+    }
+    div[data-testid="stSlider"] div[data-testid="stThumbValue"] {
+        color: #1e40af !important;
+        font-weight: 700 !important;
+        font-size: 0.76rem !important;
+    }
+    div[data-testid="stSlider"] div[data-testid="stTickBarMin"],
+    div[data-testid="stSlider"] div[data-testid="stTickBarMax"] {
+        color: #64748b !important;
+        font-size: 0.72rem !important;
+        font-weight: 600 !important;
+    }
+
+    /* Fancy Price Pill Readout Box */
+    .price-range-pill {
+        background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+        border: 1px solid #bfdbfe;
+        border-left: 4px solid #1e40af;
+        border-radius: 10px;
+        padding: 0.55rem 0.9rem;
+        margin-top: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.84rem;
+        color: #0f172a;
+    }
+    .price-range-pill span.tag {
+        background: linear-gradient(135deg, #0f172a, #1e40af);
+        color: #ffffff;
+        padding: 0.18rem 0.55rem;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+    .price-range-pill strong {
+        color: #1e40af;
+        font-weight: 800;
     }
 
     /* Full-Width Hero Section (Landing Page) */
@@ -277,7 +382,7 @@ st.markdown("""
         margin: 0;
     }
 
-    /* Glassmorphic Feature Cards with Interactive Hover Lift */
+    /* Glassmorphic Feature Cards */
     .feature-card {
         background: rgba(255, 255, 255, 0.88);
         backdrop-filter: blur(8px);
@@ -319,7 +424,7 @@ st.markdown("""
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(6px);
         border: 1px solid #e2e8f0;
-        border-top: 3px solid #1d4ed8;
+        border-top: 3px solid #1e40af;
         padding: 1.15rem 1.3rem;
         border-radius: 14px;
         box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
@@ -350,6 +455,46 @@ st.markdown("""
         margin: 0.25rem 0 0 0;
     }
 
+    /* Fancy Thank-You Appreciation Card */
+    .thank-you-banner {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 55%, #e0f2fe 100%);
+        border: 1px solid #6ee7b7;
+        border-left: 5px solid #059669;
+        border-radius: 16px;
+        padding: 1.35rem 1.6rem;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.14);
+        animation: fadeSlideUp 0.45s ease-out;
+    }
+    .thank-you-icon {
+        background: linear-gradient(135deg, #059669, #0284c7);
+        color: #ffffff;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
+    }
+    .thank-you-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #064e3b;
+        margin: 0 0 0.2rem 0;
+    }
+    .thank-you-text {
+        font-size: 0.92rem;
+        color: #065f46;
+        margin: 0;
+        line-height: 1.45;
+    }
+
     /* Website Footer */
     .web-footer {
         background-color: rgba(15, 23, 42, 0.96);
@@ -362,6 +507,63 @@ st.markdown("""
     }
     .web-footer strong {
         color: #f8fafc;
+    }
+
+    /* --------------------------------------------------
+       MOBILE RESPONSIVE HEADER & NAVIGATION FIX (<= 768px)
+       -------------------------------------------------- */
+    @media (max-width: 768px) {
+        .main .block-container {
+            padding-top: 0.65rem;
+            padding-left: 0.85rem;
+            padding-right: 0.85rem;
+        }
+
+        div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-of-type {
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 0.3rem !important;
+        }
+
+        div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"]:first-child {
+            flex: 1 1 100% !important;
+            min-width: 100% !important;
+            margin-bottom: 0.25rem;
+        }
+
+        div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-of-type > div[data-testid="stColumn"]:not(:first-child) {
+            flex: 1 1 15% !important;
+            min-width: 0 !important;
+            width: auto !important;
+        }
+
+        div[data-testid="stVerticalBlock"] > div[data-testid="stHorizontalBlock"]:first-of-type div.stButton > button {
+            padding: 0.35rem 0.15rem !important;
+            font-size: 0.68rem !important;
+            min-height: 2.1rem !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        .web-hero {
+            padding: 1.75rem 1.35rem;
+            border-radius: 16px;
+            margin: 0.6rem 0 1.2rem 0;
+        }
+        .web-hero h1 {
+            font-size: 1.65rem;
+        }
+        .web-hero p {
+            font-size: 0.95rem;
+        }
+
+        .thank-you-banner {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 1.1rem 1.2rem;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -399,19 +601,17 @@ def get_record_count(table_name: str) -> int:
     return int(count)
 
 # --------------------------------------------------
-# WEBSITE TOP NAVIGATION BAR
+# WEBSITE TOP NAVIGATION BAR (WITH REFRESH BUTTON)
 # --------------------------------------------------
-nav_brand, nav_home, nav_dash, nav_raw, nav_sql, nav_eval, nav_scraper = st.columns(
-    [2.0, 0.85, 1.15, 1.0, 1.0, 1.0, 1.0]
-)
+nav_brand, nav_home, nav_dash, nav_raw, nav_sql, nav_eval, nav_refresh = st.columns([2.2, 0.95, 1.15, 1.05, 1.05, 1.05, 0.75])
 
 with nav_brand:
     st.markdown("""
     <div class="navbar-brand-box">
         <div class="brand-logo">SN•AUTO</div>
         <div>
-            <span class="brand-text">SenegalAuto Intel</span>
-            <span class="brand-sub">Market Data & Analytics</span>
+            <span class="brand-text">Senegal Auto </span>
+            <span class="brand-sub">Market Data and Analytics</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -422,7 +622,6 @@ pages = [
     ("Data Downloads", nav_raw, "Downloads"),
     ("SQL Warehouse", nav_sql, "Database"),
     ("Evaluation", nav_eval, "Feedback"),
-    ("Web Scraper", nav_scraper, "Web Scraper"),
 ]
 
 for page_key, col, label in pages:
@@ -436,6 +635,11 @@ for page_key, col, label in pages:
         ):
             set_page(page_key)
             st.rerun()
+
+with nav_refresh:
+    if st.button("🔄", key="nav_refresh", help="Refresh cached database data", width="stretch"):
+        st.cache_data.clear()
+        st.rerun()
 
 st.markdown("<hr style='margin: 0.6rem 0 1rem 0; border-color: #e2e8f0;'>", unsafe_allow_html=True)
 
@@ -451,7 +655,7 @@ if st.session_state.active_page == "Home":
     </div>
     """, unsafe_allow_html=True)
 
-    cta1, cta2, cta3, _ = st.columns([1.3, 1.3, 1.1, 2.3])
+    cta1, cta2, _ = st.columns([1.3, 1.3, 3.4])
     with cta1:
         if st.button("📊 Explore Market Dashboard", type="primary", width="stretch"):
             set_page("Market Analytics")
@@ -459,10 +663,6 @@ if st.session_state.active_page == "Home":
     with cta2:
         if st.button("📥 Download Raw Datasets", width="stretch"):
             set_page("Data Downloads")
-            st.rerun()
-    with cta3:
-        if st.button("🔄 Sync Database", width="stretch"):
-            st.cache_data.clear()
             st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -558,13 +758,13 @@ if st.session_state.active_page == "Home":
 elif st.session_state.active_page == "Market Analytics":
     st.markdown("""
     <div class="page-header-box">
-        <h2>📊 Market & Pricing Analytics</h2>
+        <h2>📊 Market and Pricing Analytics</h2>
         <p>Filter cleaned listings by marketplace, brand, and CFA price range to analyze market trends.</p>
     </div>
     """, unsafe_allow_html=True)
 
     with st.container(border=True):
-        c1, c2, c3 = st.columns([1.2, 1.5, 1.5])
+        c1, c2, c3 = st.columns([1.15, 1.35, 1.7])
         with c1:
             source = st.selectbox("Data Source", ["Combined (All Sources)", "Dakar-Auto", "Gaaraas"])
 
@@ -573,12 +773,9 @@ elif st.session_state.active_page == "Market Analytics":
         elif source == "Gaaraas":
             df = load_data("gaaraas_cleaned")
         else:
-            df1 = load_data("dakar_auto_cleaned").copy()
-            df2 = load_data("gaaraas_cleaned").copy()
-            
-            df1["source"] = "Dakar-Auto"
-            df2["source"] = "Gaaraas"
-            df = pd.concat([df1, df2], ignore_index=True, sort = False)
+            df1 = load_data("dakar_auto_cleaned").assign(source="Dakar-Auto")
+            df2 = load_data("gaaraas_cleaned").assign(source="Gaaraas")
+            df = pd.concat([df1, df2], ignore_index=True)
 
         df["price_num"] = pd.to_numeric(df["price"], errors="coerce") if "price" in df.columns else pd.Series(dtype="float")
 
@@ -593,8 +790,14 @@ elif st.session_state.active_page == "Market Analytics":
             valid_prices = df["price_num"].dropna()
             if not valid_prices.empty and valid_prices.min() < valid_prices.max():
                 min_p, max_p = int(valid_prices.min()), int(valid_prices.max())
-                price_range = st.slider("Price Range (CFA)", min_p, max_p, (min_p, max_p))
+                price_range = st.slider("💰 Valuation Range (CFA)", min_p, max_p, (min_p, max_p))
                 df = df[(df["price_num"].isna()) | ((df["price_num"] >= price_range[0]) & (df["price_num"] <= price_range[1]))]
+                st.markdown(f"""
+                <div class="price-range-pill">
+                    <span class="tag">Budget Window</span>
+                    <span><strong>{price_range[0]:,}</strong> &rarr; <strong>{price_range[1]:,} CFA</strong></span>
+                </div>
+                """, unsafe_allow_html=True)
 
     valid_prices = df["price_num"].dropna()
     avg_price = f"{valid_prices.mean():,.0f} CFA" if not valid_prices.empty else "N/A"
@@ -618,7 +821,7 @@ elif st.session_state.active_page == "Market Analytics":
                 ax.set_facecolor("none")
 
                 ax.hist(valid_prices, bins=30, color="#1d4ed8", edgecolor="#ffffff", linewidth=0.8, alpha=0.9)
-                ax.axvline(valid_prices.median(), color="#ef4444", linestyle="--", linewidth=1.5, label=f"Median: {valid_prices.median():,.0f} CFA")
+                ax.axvline(valid_prices.median(), color="#0284c7", linestyle="--", linewidth=1.6, label=f"Median: {valid_prices.median():,.0f} CFA")
 
                 ax.set_xlabel("Price (CFA)", fontsize=9, fontweight="bold", color="#334155")
                 ax.set_ylabel("Vehicles", fontsize=9, fontweight="bold", color="#334155")
@@ -745,7 +948,7 @@ elif st.session_state.active_page == "SQL Warehouse":
 elif st.session_state.active_page == "Evaluation":
     st.markdown("""
     <div class="page-header-box">
-        <h2>📝 Application Evaluation & Feedback</h2>
+        <h2>📝 Application Evaluation and Feedback</h2>
         <p>Help improve the Senegal Auto Market Intelligence platform by sharing your evaluation.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -805,139 +1008,17 @@ elif st.session_state.active_page == "Evaluation":
                     scrolling=True
                 )
 
-    st.success(
-        "Thank you for taking the time to evaluate the Senegal Auto Market "
-        "Intelligence platform."
-    )
-    
-
-# --------------------------------------------------
-# PAGE 6: LIVE WEB SCRAPER
-# --------------------------------------------------
-elif st.session_state.active_page == "Web Scraper":
-
     st.markdown("""
-    <div class="page-header-box">
-        <h2>🌐 Live Vehicle Web Scraper</h2>
-        <p>Collect vehicle listings directly from Dakar-Auto and Gaaraas
-        using Selenium automation.</p>
+    <div class="thank-you-banner">
+        <div class="thank-you-icon">✨</div>
+        <div>
+            <div class="thank-you-title">Your Feedback Drives Better Market Intelligence</div>
+            <p class="thank-you-text">
+                Thank you for taking the time to evaluate the <strong>Senegal Auto Market</strong> platform. Your insights directly help us refine data accuracy and user experience.
+            </p>
+        </div>
     </div>
     """, unsafe_allow_html=True)
-
-    st.info(
-        "Choose a website and page range. Start with a small range "
-        "to test the scraper before collecting larger datasets."
-    )
-
-    # Website selection
-    source = st.selectbox(
-        "Select vehicle website",
-        ["Dakar-Auto", "Gaaraas"]
-    )
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        start_page = st.number_input(
-            "Starting page",
-            min_value=1,
-            max_value=1000,
-            value=1,
-            step=1
-        )
-
-    with col2:
-        end_page = st.number_input(
-            "Ending page",
-            min_value=1,
-            max_value=1000,
-            value=2,
-            step=1
-        )
-
-    if end_page < start_page:
-        st.error("Ending page must be greater than or equal to starting page.")
-
-    else:
-        if st.button(
-            "🚀 Start Scraping",
-            type="primary",
-            width="stretch"
-        ):
-
-            progress_bar = st.progress(0)
-            status_text = st.empty()
-
-            scraped_data = None
-
-            def update_progress(current, total, message):
-                progress_bar.progress(current / total)
-                status_text.write(message)
-
-            try:
-                with st.spinner("Connecting to website and collecting vehicle listings..."):
-
-                    scraped_data = scrape_vehicles(
-                        source=source,
-                        start_page=int(start_page),
-                        end_page=int(end_page),
-                        progress_callback=update_progress
-                    )
-
-                st.session_state["live_scraped_df"] = scraped_data
-                st.session_state["live_scraped_source"] = source
-
-                progress_bar.progress(1.0)
-
-                st.success(
-                    f"Scraping completed! "
-                    f"{len(scraped_data)} vehicle records collected."
-                )
-
-            except Exception as error:
-                st.error(f"Scraping failed: {error}")
-
-    # Display previously collected results
-    if "live_scraped_df" in st.session_state:
-
-        df_live = st.session_state["live_scraped_df"]
-        previous_source = st.session_state.get(
-            "live_scraped_source", "Unknown"
-        )
-
-        st.markdown("---")
-        st.subheader("📊 Scraped Vehicle Records")
-
-        metric1, metric2 = st.columns(2)
-
-        with metric1:
-            st.metric("Total Records", len(df_live))
-
-        with metric2:
-            st.metric("Data Source", previous_source)
-
-        if df_live.empty:
-            st.warning(
-                "No vehicle records were collected. "
-                "Check the website selectors or try another page range."
-            )
-        else:
-            st.dataframe(
-                df_live,
-                width="stretch",
-                hide_index=True
-            )
-
-            csv_data = df_live.to_csv(index=False).encode("utf-8-sig")
-
-            st.download_button(
-                label="📥 Download Scraped Data (CSV)",
-                data=csv_data,
-                file_name=f"{previous_source.lower().replace('-', '_')}_live_scraped.csv",
-                mime="text/csv",
-                width="stretch"
-            )
-    
 
 # --------------------------------------------------
 # WEBSITE FOOTER
@@ -946,8 +1027,8 @@ st.markdown("""
 <div class="web-footer">
     <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <strong>🚘 SenegalAuto Intel</strong> — Automotive Data & Market Analytics Portal<br>
-            <span>Powered by Selenium Web Scraping, SQLite Relational Storage & Streamlit.</span>
+            <strong>🚘 SenegalAuto Intel</strong> — Automotive Data and Market Analytics Portal<br>
+            <span>Powered by Selenium Web Scraping, SQLite Relational Storage and Streamlit.</span>
         </div>
         <div style="text-align: right;">
             <strong>Data Sources</strong><br>
