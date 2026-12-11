@@ -5,3 +5,12 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 senegal_vehicles_backup.db
+
+# Local backups and sensitive files
+senegal_vehicles_before_corrections.db
+backup_before_dataset_corrections/
+token.txt
+
+# Local application backups
+app-v5.py
+app_backup.py
