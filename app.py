@@ -5,9 +5,9 @@ import sqlite3
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 
-
-# page configuration
-#--------------------------------------------------
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 st.set_page_config(
     page_title="Senegal Auto Market",
     page_icon="🇸🇳" ,
@@ -15,8 +15,8 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-
-# session state for website routing
+# --------------------------------------------------
+# SESSION STATE FOR WEBSITE ROUTING
 # --------------------------------------------------
 if "active_page" not in st.session_state:
     st.session_state.active_page = "Home"
@@ -24,8 +24,8 @@ if "active_page" not in st.session_state:
 def set_page(page_name: str):
     st.session_state.active_page = page_name
 
-
-# interactive background ( tiny dots + pointers)
+# --------------------------------------------------
+# INTERACTIVE BACKGROUND CONSTELLATION (TINY DOTS + POINTER)
 # --------------------------------------------------
 components.html("""
 <script>
@@ -57,7 +57,7 @@ components.html("""
     resize();
     window.parent.addEventListener('resize', resize);
 
-    parentDoc.addEventListener('mousemove', (e) => {             # the particles interact with the mouse also
+    parentDoc.addEventListener('mousemove', (e) => {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
     });
@@ -66,7 +66,7 @@ components.html("""
         mouse.y = -9999;
     });
 
-    const PARTICLE_COUNT = 110;                     # count of the particles. 
+    const PARTICLE_COUNT = 110;
     const particles = [];
     const palette = ['rgba(29, 78, 216, 0.35)', 'rgba(14, 165, 233, 0.38)', 'rgba(30, 41, 59, 0.28)'];
 
@@ -141,10 +141,9 @@ components.html("""
 </script>
 """, height=0, width=0)
 
-
-# my custom css: sn-auto navy-blue buttond, 
-# the prcice slider and mobile header (i sandziso, prefer blue for this streamlit app)
-# ------------------------------------------------------------------------------------
+# --------------------------------------------------
+# CUSTOM CSS: SN-AUTO NAVY/BLUE BUTTONS, FANCY PRICE SLIDER & MOBILE HEADER
+# --------------------------------------------------
 st.markdown("""
 <style>
     /* Global Page Canvas */
@@ -215,8 +214,9 @@ st.markdown("""
         white-space: nowrap;
     }
 
-    #  buttons with brand gradient
-    #   --------------------------------------------------
+    /* --------------------------------------------------
+       BUTTONS ALIGNED WITH SN-AUTO BRAND GRADIENT (NO RED!)
+       -------------------------------------------------- */
     div.stButton > button,
     div.stDownloadButton > button,
     div.stLinkButton > a {
@@ -226,8 +226,7 @@ st.markdown("""
         transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
-    # primary Buttons -|- royal blue
-    #--------------------------------------
+    /* Primary Buttons -> Deep Slate-Navy to Royal Blue (Matches SN•AUTO badge) */
     div.stButton > button[kind="primary"],
     div.stDownloadButton > button[kind="primary"],
     div.stLinkButton > a[kind="primary"] {
@@ -246,8 +245,7 @@ st.markdown("""
         box-shadow: 0 8px 20px rgba(30, 64, 175, 0.35) !important;
     }
 
-    # Secondary Buttons -|- crisp White with SN-AUTO Slate/Blue Accent
-    #-------------------------------------------------------------------
+    /* Secondary Buttons -> Crisp White with SN-AUTO Slate/Blue Accent */
     div.stButton > button[kind="secondary"],
     div.stDownloadButton > button[kind="secondary"],
     div.stLinkButton > a[kind="secondary"] {
@@ -270,9 +268,9 @@ st.markdown("""
         transform: translateY(0px) scale(0.98) !important;
     }
 
-    
-    # range slider and filter badge
-    #  --------------------------------------------------
+    /* --------------------------------------------------
+       FANCY PRICE RANGE SLIDER & FILTER BADGE
+       -------------------------------------------------- */
     div[data-testid="stSlider"] {
         background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
         border: 1px solid #cbd5e1;
@@ -314,7 +312,7 @@ st.markdown("""
         font-weight: 600 !important;
     }
 
-    /* fancy price pill readout box */
+    /* Fancy Price Pill Readout Box */
     .price-range-pill {
         background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
         border: 1px solid #bfdbfe;
@@ -343,7 +341,7 @@ st.markdown("""
         font-weight: 800;
     }
 
-    /* gull-width hero section (Landing Page) */
+    /* Full-Width Hero Section (Landing Page) */
     .web-hero {
         background: linear-gradient(125deg, rgba(9, 13, 22, 0.96) 0%, rgba(30, 41, 59, 0.95) 50%, rgba(29, 78, 216, 0.92) 100%);
         border-radius: 20px;
@@ -384,7 +382,7 @@ st.markdown("""
         margin: 0;
     }
 
-    /* glassmorphic feature cards */
+    /* Glassmorphic Feature Cards */
     .feature-card {
         background: rgba(255, 255, 255, 0.88);
         backdrop-filter: blur(8px);
@@ -421,7 +419,7 @@ st.markdown("""
         line-height: 1.5;
     }
 
-    /* interactive metric cards */
+    /* Interactive Metric Cards */
     div[data-testid="stMetric"] {
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(6px);
@@ -512,7 +510,7 @@ st.markdown("""
     }
 
     /* --------------------------------------------------
-       mobile responsive header and navigation
+       MOBILE RESPONSIVE HEADER & NAVIGATION FIX (<= 768px)
        -------------------------------------------------- */
     @media (max-width: 768px) {
         .main .block-container {
@@ -570,8 +568,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
-# database connection and cached queries
+# --------------------------------------------------
+# DATABASE CONNECTION & CACHED QUERIES
 # --------------------------------------------------
 DB_NAME = "senegal_vehicles.db"
 
@@ -602,8 +600,8 @@ def get_record_count(table_name: str) -> int:
         ).iloc[0, 0]
     return int(count)
 
-
-# top navigation bar
+# --------------------------------------------------
+# WEBSITE TOP NAVIGATION BAR (WITH REFRESH BUTTON)
 # --------------------------------------------------
 nav_brand, nav_home, nav_dash, nav_raw, nav_sql, nav_eval, nav_refresh = st.columns([2.2, 0.95, 1.15, 1.05, 1.05, 1.05, 0.75])
 
@@ -645,7 +643,8 @@ with nav_refresh:
 
 st.markdown("<hr style='margin: 0.6rem 0 1rem 0; border-color: #e2e8f0;'>", unsafe_allow_html=True)
 
-# page 1: website landing page (home)
+# --------------------------------------------------
+# PAGE 1: WEBSITE LANDING PAGE (HOME)
 # --------------------------------------------------
 if st.session_state.active_page == "Home":
     st.markdown("""
@@ -753,8 +752,8 @@ if st.session_state.active_page == "Home":
             else:
                 st.info("No cleaned records available yet.")
 
-
-# page 2: market analytics
+# --------------------------------------------------
+# PAGE 2: MARKET ANALYTICS
 # --------------------------------------------------
 elif st.session_state.active_page == "Market Analytics":
     st.markdown("""
@@ -873,8 +872,8 @@ elif st.session_state.active_page == "Market Analytics":
         display_df = df.drop(columns=["price_num"], errors="ignore")
         st.dataframe(display_df, width="stretch", height=380)
 
-
-# page 3: data downloads
+# --------------------------------------------------
+# PAGE 3: DATA DOWNLOADS
 # --------------------------------------------------
 elif st.session_state.active_page == "Data Downloads":
     st.markdown("""
@@ -909,8 +908,8 @@ elif st.session_state.active_page == "Data Downloads":
             st.markdown("##### Sample Preview (First 15 Rows)")
             st.dataframe(raw_df.head(15), width="stretch")
 
-
-# page 4: SQL warehouse
+# --------------------------------------------------
+# PAGE 4: SQL WAREHOUSE
 # --------------------------------------------------
 elif st.session_state.active_page == "SQL Warehouse":
     st.markdown("""
@@ -943,8 +942,8 @@ elif st.session_state.active_page == "SQL Warehouse":
         st.markdown(f"##### Table Preview: `{selected_table}` (Top 20 Rows)")
         st.dataframe(sample_df.head(20), width="stretch")
 
-
-# page 5: evaluation
+# --------------------------------------------------
+# PAGE 5: EVALUATION
 # --------------------------------------------------
 elif st.session_state.active_page == "Evaluation":
     st.markdown("""
@@ -1021,7 +1020,8 @@ elif st.session_state.active_page == "Evaluation":
     </div>
     """, unsafe_allow_html=True)
 
-# footer
+# --------------------------------------------------
+# WEBSITE FOOTER
 # --------------------------------------------------
 st.markdown("""
 <div class="web-footer">

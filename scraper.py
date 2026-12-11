@@ -1,6 +1,7 @@
 """Local Selenium scrapers adapted from selenium_only_project.ipynb.
 
 Uses the CSS selectors and extraction fields from the original Colab notebook.
+No BeautifulSoup is used.
 """
 
 from __future__ import annotations
